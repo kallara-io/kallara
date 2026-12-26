@@ -197,7 +197,7 @@
           "properties": {"jkt": {"$ref": "#/$defs/b64u256"}},
           "additionalProperties": false
         },
-        "kal_amr": {"enum": ["host_key", "oidc", "passkey+pwd"]},
+        "kal_amr": {"enum": ["host_key", "oidc", "passkey+pwd", "passkey+sso"]},
         "kal_cred": {"type": "string"},
         "auth_time": {"$ref": "#/$defs/time"}
       },
