@@ -295,7 +295,7 @@ Header: `alg` = `EdDSA`, `kid` = the signing key's ID in the JWKS.
 | `iat`, `exp` | `exp - iat = 900` |
 | `jti` | unique per token |
 | `cnf` | `{"jkt": <thumbprint of the DPoP key>}` |
-| `kal_amr` | `host_key` or `oidc`; for people, `passkey+pwd` (§11.4) |
+| `kal_amr` | `host_key` or `oidc`; for people, `passkey+pwd` or `passkey+sso` (§11.4) |
 | `kal_cred` | the ID of the credential used: the host key or the OIDC trust rule |
 
 A verifier accepts a token only if: `alg` is `EdDSA`; `kid` names a key in the current JWKS; the
@@ -527,11 +527,14 @@ The format of §6, with these differences:
 | --- | --- |
 | `aud` | `kallara-manage` |
 | `sub` | the person's identity ID |
-| `kal_amr` | a string: `passkey+pwd` (passkey and password). Later versions add `passkey+sso`. |
+| `kal_amr` | a string: `passkey+pwd` (passkey and password) or `passkey+sso` (passkey and the company's own identity provider). |
 | `kal_cred` | the session ID |
 | `auth_time` | integer, seconds: when the passkey was last tapped. A token whose `auth_time` is not an integer is `malformed`. |
 
 The control plane reads the person's role from its database on every request.
+
+Signing in through a company's identity provider is part of the sign-in pages: it changes nothing for
+clients, which run the same flow and get the same tokens.
 
 ### 11.5 Revocation and ending sessions
 
