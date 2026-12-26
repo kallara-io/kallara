@@ -451,7 +451,7 @@ contract; the endpoints below are.
 | `code_challenge`, `code_challenge_method` | `S256` only (§11.2) |
 | `state` | required, opaque |
 | `dpop_jkt` | required: the thumbprint (§1) of the DPoP key the client will use. It binds the code to that key (RFC 9449 §10). |
-| `max_age` | optional, seconds. Servers accept any value and ignore it: every sign-in ends with a passkey tap, so a login started for step-up (§11.6, sent as `300`) already gets a fresh one. |
+| `max_age` | optional, seconds. Servers accept any value and ignore it: every sign-in includes a passkey tap, so a login started for step-up (§11.6, sent as `300`) already gets a fresh one. |
 
 When the person has signed in, the browser is redirected to `redirect_uri` with `code`, `state` and
 `iss` (RFC 9207). The client MUST check that `state` is the value it sent and that `iss` equals the
@@ -534,7 +534,7 @@ The format of §6, with these differences:
 The control plane reads the person's role from its database on every request.
 
 Signing in through a company's identity provider is part of the sign-in pages: it changes nothing for
-clients, which run the same flow and get the same tokens.
+clients, which run the same flow and get the same kind of tokens; only `kal_amr` differs.
 
 ### 11.5 Revocation and ending sessions
 
@@ -550,12 +550,16 @@ and a DPoP proof (§3) for the endpoint. When the proof's key is the session's k
 | `503` | `{"error":"temporarily_unavailable"}` | a backend the service needs is down; nothing changed. Retry with backoff. |
 
 Access tokens of an ended session stop working on the next request (§7.1), as do all
-of a person's sessions when they are removed, reset, or have their role changed.
+of a person's sessions when they are removed, reset, or have their role changed. A person's company
+sign-on sessions also end when their company link is cleared. When company sign-on becomes required,
+all sessions of people who have not linked a company account yet end too, except owners' sessions.
 
 ### 11.6 Step-up
 
-Some actions need a recent passkey tap: approving or rejecting a request, and listing or removing
-one's own passkeys. When `now - auth_time > 300`, `/manage/v1` answers `401` with
+Some actions need a recent passkey tap: approving or rejecting a request, listing or removing one's
+own passkeys, and changing company sign-on (adding, changing or removing the connection, making it
+required or optional, and unlinking a person's company account). When `now - auth_time > 300`,
+`/manage/v1` answers `401` with
 
 ```
 WWW-Authenticate: DPoP error="insufficient_user_authentication", max_age=300
